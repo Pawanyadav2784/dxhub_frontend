@@ -29,9 +29,18 @@ export const AuthProvider = ({ children }) => {
       initCart(data._id) // ✅ Login par us user ki cart load karo
       return { success: true }
     } catch (error) {
+      const status = error.response?.status;
+      const serverMsg = error.response?.data?.message;
+      let fallbackMsg = 'Unable to connect to server. Please check if backend (port 5000) is running.';
+      if (status === 401 || status === 400) {
+        fallbackMsg = 'Email or password is incorrect.';
+      } else if (status >= 500) {
+        fallbackMsg = 'Backend server error (port 5000 unreachable or database disconnected). Please start dlhub_back.';
+      }
       return { 
         success: false, 
-        message: error.response?.data?.message || 'Login failed' 
+        message: serverMsg || fallbackMsg,
+        field: error.response?.data?.field || ''
       }
     }
   }
@@ -69,7 +78,7 @@ export const AuthProvider = ({ children }) => {
       register,
       logout, 
       updateUser,
-      isVendor: user?.role === 'vendor',
+      isVendor: user?.role === 'vendor' || user?.role === 'admin',
       isAdmin: user?.role === 'admin',
       isAuthenticated: !!user
     }}>

@@ -7,7 +7,7 @@ import orderService from "../../services/orderService"
 import shiprocketService from "../../services/shiprocketService"
 
 const SellerDashboard = () => {
-  const { user, isVendor } = useContext(AuthContext)
+  const { user, isVendor, isAdmin, logout } = useContext(AuthContext)
   const navigate = useNavigate()
   
   const [stats, setStats] = useState({
@@ -22,12 +22,12 @@ const SellerDashboard = () => {
   const [activeTab, setActiveTab] = useState('overview')
 
   useEffect(() => {
-    if (!isVendor) {
+    if (!isVendor && !isAdmin) {
       navigate('/')
       return
     }
     fetchData()
-  }, [isVendor, navigate])
+  }, [isVendor, isAdmin, navigate])
 
   const fetchData = async () => {
     try {
@@ -185,12 +185,24 @@ const SellerDashboard = () => {
               <p className="text-blue-100 text-sm mt-0.5">Welcome back, <span className="font-semibold text-white">{user?.name}</span></p>
             </div>
             
-            <Link
-              to="/seller/add-product"
-              className="bg-amber-400 hover:bg-yellow-300 text-slate-950 font-bold px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-amber-400/20 hover:scale-105 transition active:scale-95 text-sm"
-            >
-              <FaPlus size={13} /> Add New Product
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/seller/add-product"
+                className="bg-amber-400 hover:bg-yellow-300 text-slate-950 font-bold px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-amber-400/20 hover:scale-105 transition active:scale-95 text-sm"
+              >
+                <FaPlus size={13} /> Add New Product
+              </Link>
+              <button
+                onClick={() => {
+                  logout()
+                  navigate('/login')
+                }}
+                className="bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition border border-white/20 cursor-pointer"
+                title="Sign Out"
+              >
+                Sign Out
+              </button>
+            </div>
           </div>
         </div>
       </div>

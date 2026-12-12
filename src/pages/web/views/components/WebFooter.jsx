@@ -30,22 +30,27 @@ const WebFooter = () => {
                   className="w-full h-full object-contain rounded-full"
                 />
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xl font-black tracking-tight text-white">DXHUB</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900/70 text-sky-200 tracking-wider uppercase border border-slate-600/80">
-                  Technology
+              <div className="flex flex-col leading-tight">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-black tracking-tight text-white">DXHUB</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900/70 text-sky-200 tracking-wider uppercase border border-slate-600/80">
+                    LLP
+                  </span>
+                </div>
+                <span className="text-[10px] font-semibold text-sky-300/90 uppercase tracking-wider mt-0.5">
+                  Technologies Make Easier
                 </span>
               </div>
             </div>
 
             <p className="text-sm text-slate-300/90 leading-relaxed max-w-sm font-normal">
-              Building innovative software solutions and enterprise commerce ecosystems for modern businesses. Transforming bold ideas into scalable digital products.
+              DXHUB LLP — Technologies Make Easier. Building innovative software solutions and enterprise commerce ecosystems for modern businesses.
             </p>
 
             {/* Circular Social Icons with WhatsApp */}
             <div className="flex items-center gap-2.5 pt-1">
               <a
-                href="https://wa.me/919211651100"
+                href="https://wa.me/919999889330"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-full bg-slate-900/75 hover:bg-[#25D366] text-slate-300 hover:text-white border border-slate-700 hover:border-[#25D366] flex items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer"
@@ -209,9 +214,12 @@ const WebFooter = () => {
                 <div className="w-7 h-7 rounded-lg bg-slate-900/75 border border-slate-700 text-sky-300 group-hover:text-white group-hover:border-sky-400/60 flex items-center justify-center shrink-0 mt-0.5 transition-all">
                   <Phone className="w-3.5 h-3.5" />
                 </div>
-                <div>
-                  <a href="tel:+919211651100" className="hover:text-white transition-colors font-medium">
-                    +91 92116 51100
+                <div className="space-y-0.5">
+                  <a href="tel:+919999889330" className="hover:text-white transition-colors font-medium block">
+                    Mob: +91 99998 89330
+                  </a>
+                  <a href="tel:01146021221" className="hover:text-white transition-colors font-medium block text-xs text-slate-300">
+                    Tel: 011-46021221
                   </a>
                 </div>
               </div>
@@ -221,7 +229,7 @@ const WebFooter = () => {
                   <MapPin className="w-3.5 h-3.5" />
                 </div>
                 <p className="text-xs sm:text-sm text-slate-300 leading-snug">
-                  Sector 62, Electronic City, Noida, Uttar Pradesh - 201309
+                  Head Office: Delhi, India
                 </p>
               </div>
 
@@ -239,7 +247,7 @@ const WebFooter = () => {
       {/* ── BOTTOM COPYRIGHT & LEGAL BAR ───────────────────── */}
       <div className="border-t border-slate-700/70 bg-[#162032] py-5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} DXHUB Technology Private Limited. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} DXHUB LLP • Technologies Make Easier. All rights reserved.</p>
 
           <div className="flex items-center gap-6 text-xs text-slate-400">
             <Link to="/about-mdm" className="hover:text-white transition-colors">

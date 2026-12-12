@@ -1,14 +1,14 @@
 /**
- * HomeHeroSection.jsx - [SECTION VIEW]
- * Open Edge-to-Edge DXHUB Daylight Executive Hero with Animated Light 3D Banner Stage.
- * Features:
- * - Seamless luminous daylight aurora canvas beneath the frosted white Navbar
- * - Bright Light-Mode 3D Isometric Artwork (/banners/hero_light_1..3.jpg) styled cleanly to blend into ice-white
- * - 3D Layered Depth Stack with continuous smooth levitation + Ken Burns drift + interactive mouse 3D tilt
- * - Subtle bobbing light glass telemetry chips around frame perimeter + thumbnail preview switcher
- * - Auto-cycling 100% Pure IT Domain slides every 5.2s (pauses smoothly on hover)
- * - Continuous infinite horizontal engineering marquee + 3 animated Light Bento Feature Cards below
- */
+* HomeHeroSection.jsx - [SECTION VIEW]
+* Open Edge-to-Edge DXHUB Daylight Executive Hero with Animated Light 3D Banner Stage.
+* Features:
+* - Seamless luminous daylight aurora canvas beneath the frosted white Navbar
+* - Bright Light-Mode 3D Isometric Artwork (/banners/hero_light_1..3.jpg) styled cleanly to blend into ice-white
+* - 3D Layered Depth Stack with continuous smooth levitation + Ken Burns drift + interactive mouse 3D tilt
+* - Subtle bobbing light glass telemetry chips around frame perimeter + thumbnail preview switcher
+* - Auto-cycling 100% Pure IT Domain slides every 5.2s (pauses smoothly on hover)
+* - Continuous infinite horizontal engineering marquee + 3 animated Light Bento Feature Cards below
+*/
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -128,10 +128,31 @@ const TICKER_STACK = [
   'TLS 1.3 · ISO 27001'
 ];
 
-const SLIDE_DURATION_MS = 5200;
+const SLIDE_DURATION_MS = 3000;
+
+const bannerLayerVariants = {
+  enter: (dir) => ({
+    x: dir >= 0 ? '100%' : '-100%',
+    scale: 1.03,
+    opacity: 0.9,
+    zIndex: 2
+  }),
+  center: {
+    x: '0%',
+    scale: 1,
+    opacity: 1,
+    zIndex: 2
+  },
+  exit: (dir) => ({
+    x: dir >= 0 ? '-35%' : '35%',
+    scale: 0.97,
+    opacity: 0.35,
+    zIndex: 1
+  })
+};
 
 /* ── CLEAN ANIMATED LIGHT IT ARTWORK DECK WITH INTEGRATED ARROWS ── */
-const AnimatedHeroBannerDeck = ({ activeSlide, onPrev, onNext }) => {
+const AnimatedHeroBannerDeck = ({ activeSlide, direction, onPrev, onNext }) => {
   const stageRef = useRef(null);
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
@@ -169,14 +190,20 @@ const AnimatedHeroBannerDeck = ({ activeSlide, onPrev, onNext }) => {
         className="relative rounded-[26px] bg-white p-2 sm:p-2.5 border border-blue-100/90 shadow-[0_26px_65px_-16px_rgba(37,99,235,0.18)]"
       >
         <div className="relative rounded-[20px] overflow-hidden bg-[#f4f8ff] aspect-[16/10] group">
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false} custom={direction}>
             <motion.div
               key={activeSlide.image}
-              initial={{ opacity: 0, scale: 1.06 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full h-full"
+              custom={direction}
+              variants={bannerLayerVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{
+                x: { duration: 0.68, ease: [0.22, 1, 0.36, 1] },
+                scale: { duration: 0.68, ease: [0.22, 1, 0.36, 1] },
+                opacity: { duration: 0.5 }
+              }}
+              className="absolute inset-0 w-full h-full will-change-transform"
             >
               <motion.img
                 src={activeSlide.image}
@@ -213,26 +240,22 @@ const AnimatedHeroBannerDeck = ({ activeSlide, onPrev, onNext }) => {
 };
 
 const HomeHeroSection = () => {
-  const [current, setCurrent] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [[current, direction], setSlide] = useState([0, 1]);
 
   useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % SLIDES.length);
+    const timer = setTimeout(() => {
+      setSlide(([prev]) => [(prev + 1) % SLIDES.length, 1]);
     }, SLIDE_DURATION_MS);
-    return () => clearInterval(timer);
-  }, [isPaused]);
+    return () => clearTimeout(timer);
+  }, [current]);
 
-  const handlePrev = () => setCurrent((prev) => (prev - 1 + SLIDES.length) % SLIDES.length);
-  const handleNext = () => setCurrent((prev) => (prev + 1) % SLIDES.length);
+  const handlePrev = () => setSlide(([prev]) => [(prev - 1 + SLIDES.length) % SLIDES.length, -1]);
+  const handleNext = () => setSlide(([prev]) => [(prev + 1) % SLIDES.length, 1]);
 
   const activeSlide = SLIDES[current];
 
   return (
     <section
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
       className="relative w-full overflow-hidden bg-gradient-to-b from-[#f2f7ff] via-[#f9fbff] to-[#fafbfd] border-b border-slate-200/65"
     >
       {/* Atmospheric Luminous Aurora Gradient Fields */}
@@ -301,6 +324,7 @@ const HomeHeroSection = () => {
           <div className="lg:col-span-6">
             <AnimatedHeroBannerDeck
               activeSlide={activeSlide}
+              direction={direction}
               onPrev={handlePrev}
               onNext={handleNext}
             />

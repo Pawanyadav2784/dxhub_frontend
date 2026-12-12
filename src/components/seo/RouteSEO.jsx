@@ -38,10 +38,16 @@ const RouteSEO = () => {
       {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
-        name: "DXHUB",
+        name: "DXHUB LLP",
         url: siteUrl,
-        logo: `${siteUrl}/logo.jpeg`,
+        logo: `${siteUrl}/dxhub_logo_clean.png`,
         email: "business@dxhub.in",
+        telephone: "+91-9999889330",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Delhi",
+          addressCountry: "IN"
+        },
       },
       {
         "@type": "WebSite",

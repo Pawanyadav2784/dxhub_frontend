@@ -26,7 +26,11 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const reqUrl = error.config?.url || '';
+    const isAuthAttempt = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/register');
+    const isOnLoginPage = typeof window !== 'undefined' && window.location.pathname.startsWith('/login');
+
+    if (error.response?.status === 401 && !isAuthAttempt && !isOnLoginPage) {
       localStorage.removeItem('userInfo');
       window.location.href = '/login';
     }

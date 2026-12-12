@@ -20,13 +20,13 @@ const Footer = () => {
           {/* Brand Info */}
           <div className="space-y-2 md:space-y-3 pb-2 md:pb-0">
             <h2 className="text-xl md:text-3xl font-black text-white tracking-wider flex items-center justify-between">
-              <span>DXHUB<span className="text-amber-400">.</span></span>
+              <span>DXHUB <span className="text-amber-400 text-base md:text-xl">LLP</span></span>
               <span className="md:hidden text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-emerald-400" /> Original
               </span>
             </h2>
             <p className="text-xs md:text-sm text-slate-400 leading-relaxed max-w-sm">
-              Your destination for smart electronics, smartphones, audio & home appliances.
+              Technologies Make Easier — Your trusted destination for smart electronics, smartphones, audio &amp; IT accessories.
             </p>
             <div className="hidden md:flex items-center gap-2 pt-1 text-xs text-amber-400 font-semibold">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -87,7 +87,9 @@ const Footer = () => {
             </h3>
             <div className="text-xs text-slate-400 space-y-1">
               <p><a href="mailto:business@dxhub.in" className="hover:text-amber-400 transition-colors">✉ business@dxhub.in</a></p>
-              <p><a href="tel:+919988733798" className="hover:text-amber-400 transition-colors">📞 Mob: 9988733798</a></p>
+              <p><a href="tel:+919999889330" className="hover:text-amber-400 transition-colors">📱 Mob: 9999889330</a></p>
+              <p><a href="tel:01146021221" className="hover:text-amber-400 transition-colors">☎ Tel: 011-46021221</a></p>
+              <p className="text-slate-400">📍 Head Office: Delhi</p>
             </div>
             <div className="flex items-center gap-2 text-sm pt-1">
               <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="p-2 bg-slate-900 border border-slate-800 rounded-lg hover:bg-blue-600 hover:border-blue-500 text-white transition duration-200">
@@ -105,7 +107,7 @@ const Footer = () => {
 
         {/* Bottom Bar - Compact App Style */}
         <div className="mt-5 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-[11px] md:text-xs text-slate-400">
-          <p>© 2026 DXHUB Electronics. All Rights Reserved.</p>
+          <p>© {new Date().getFullYear()} DXHUB LLP • Technologies Make Easier. All Rights Reserved.</p>
           <div className="flex items-center gap-3 text-slate-400">
             <Link to="/privacy-policy" className="hover:text-amber-400">Privacy</Link>
             <span>•</span>

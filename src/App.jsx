@@ -32,21 +32,24 @@ function App() {
     location.pathname.startsWith('/services-mdm') ||
     location.pathname.startsWith('/contact-mdm')
 
+  // 🛡️ Admin Portal Route Check
+  const isAdminRoute = location.pathname.startsWith('/admin')
+
   return (
     <div className="flex flex-col min-h-screen">
       <ScrollToTop />
       <RouteSEO />
       <NavigateInjector />
 
-      {/* Render E-Commerce Navbar only when browsing the Store/Shop */}
-      {!isWebRoute && <Navbar />}
+      {/* Render E-Commerce Navbar only when browsing the Store/Shop (not in Admin console) */}
+      {!isWebRoute && !isAdminRoute && <Navbar />}
 
-      <main className={`flex-grow ${!isWebRoute ? 'pt-14' : ''}`}>
+      <main className={`flex-grow ${!isWebRoute && !isAdminRoute ? 'pt-14' : ''}`}>
         <AppRoutes />
       </main>
 
-      {/* Render E-Commerce Footer only when browsing the Store/Shop */}
-      {!isWebRoute && <Footer />}
+      {/* Render E-Commerce Footer only when browsing the Store/Shop (not in Admin console) */}
+      {!isWebRoute && !isAdminRoute && <Footer />}
     </div>
   )
 }

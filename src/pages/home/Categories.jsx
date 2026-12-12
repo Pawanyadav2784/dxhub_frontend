@@ -1,7 +1,10 @@
+import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { useNavigate } from "react-router-dom"
 import { ArrowUpRight, Sparkles, Zap, Flame, Star } from "lucide-react"
 import { CATEGORIES_DATA } from "../../utils/categoryData"
+import api from "../../services/api"
+import { ENDPOINTS } from "../../utils/endpoints"
 
 // Reliable high-res backup images
 const FALLBACK_IMAGES = {
@@ -17,14 +20,6 @@ const FALLBACK_IMAGES = {
   "it-accessories": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&q=80",
   "office-supply": "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&q=80"
 }
-
-// Separate Categories into 3 Rows:
-// Row 1 (3 items): Mobiles, Speaker, Audio
-// Row 2 (4 items): Chargers & Adaptors, Data Cable, Power Bank, Smart Watch
-// Row 3 (4 items): Mobile Accessories, Home Appliances, IT Accessories, Office Supply
-const row1Categories = CATEGORIES_DATA.slice(0, 3)
-const row2Categories = CATEGORIES_DATA.slice(3, 7)
-const row3Categories = CATEGORIES_DATA.slice(7, 11)
 
 const Category3DCard = ({ item, heightClass = "h-64", isHero = false }) => {
   const navigate = useNavigate()
@@ -106,6 +101,31 @@ const Category3DCard = ({ item, heightClass = "h-64", isHero = false }) => {
 }
 
 const Categories = () => {
+  const [liveCategories, setLiveCategories] = useState(CATEGORIES_DATA)
+
+  useEffect(() => {
+    api.get(`${ENDPOINTS.CATEGORIES}?_t=${Date.now()}`)
+      .then((res) => {
+        if (Array.isArray(res.data)) {
+          const active = res.data
+            .filter((c) => c.isActive !== false)
+            .map((c) => ({
+              id: c.slug || c._id,
+              name: c.name,
+              slug: c.slug,
+              image: c.image || `/categories/${c.slug}.png`,
+              subcategories: Array.isArray(c.subcategories) ? c.subcategories : []
+            }))
+          setLiveCategories(active)
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  const row1Categories = liveCategories.slice(0, 3)
+  const row2Categories = liveCategories.slice(3, 7)
+  const row3Categories = liveCategories.slice(7)
+
   return (
     <div className="py-8 md:py-20 px-3 md:px-8 bg-slate-50/70 border-y border-slate-200/60 select-none">
       <div className="max-w-7xl mx-auto">

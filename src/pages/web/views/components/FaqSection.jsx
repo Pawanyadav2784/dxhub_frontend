@@ -14,12 +14,12 @@ import { Plus, MessageCircle, ArrowRight, HelpCircle } from 'lucide-react';
 
 const FAQS = [
   {
-    q: "What software development and IT services does DXHUB Technology provide?",
-    a: "DXHUB Technology is a full-stack software engineering company specializing in custom web application development (React 19, Next.js), native and cross-platform mobile applications (iOS Swift, Android Kotlin, Flutter), AWS cloud DevOps, enterprise ERP/CRM systems, and UI/UX design."
+    q: "What software development and IT services does DXHUB LLP provide?",
+    a: "DXHUB LLP (Technologies Make Easier) is a full-stack software engineering company specializing in custom web application development (React 19, Next.js), native and cross-platform mobile applications (iOS Swift, Android Kotlin, Flutter), AWS cloud DevOps, enterprise ERP/CRM systems, and UI/UX design."
   },
   {
-    q: "Does DXHUB Technology provide Mobile Device Management (MDM) & Sentinel DPC?",
-    a: "Yes! DXHUB engineers the proprietary Sentinel MDM platform and Android Enterprise Device Policy Controller (DPC) client, built for sub-1.2s remote management directives via MQTT TLS 1.3, enterprise fleet policies, and strict compliance controls."
+    q: "Does DXHUB LLP provide Mobile Device Management (MDM) & Sentinel DPC?",
+    a: "Yes! DXHUB LLP engineers the proprietary Sentinel MDM platform and Android Enterprise Device Policy Controller (DPC) client, built for sub-1.2s remote management directives via MQTT TLS 1.3, enterprise fleet policies, and strict compliance controls."
   },
   {
     q: "How does DXHUB ensure security, scalability, and code quality for client projects?",
@@ -30,12 +30,12 @@ const FAQS = [
     a: "We utilize modern, production-proven stacks: React.js, Next.js, and TypeScript on the frontend; React Native, Flutter, and Kotlin/Swift on mobile; Node.js, Express, Python, Go, and Java on backend; MongoDB, PostgreSQL, and Redis for databases; and AWS, Docker, and Kubernetes for cloud infrastructure."
   },
   {
-    q: "Does DXHUB Technology build custom ERP, CRM, and enterprise SaaS dashboards?",
+    q: "Does DXHUB LLP build custom ERP, CRM, and enterprise SaaS dashboards?",
     a: "Yes, our engineering team designs and builds scalable custom enterprise systems including multi-tenant SaaS platforms, inventory & billing ERPs, automated CRM workflows, and real-time analytics dashboards tailored to your business."
   },
   {
-    q: "Can I schedule a consultation or request a live technical demo with DXHUB?",
-    a: "Yes! Click 'Contact Us' or reach our engineering desk directly via WhatsApp at +91 92116 51100. Our senior solution architects respond within 2 hours for project scoping and architecture calls."
+    q: "Can I schedule a consultation or request a live technical demo with DXHUB LLP?",
+    a: "Yes! Click 'Contact Us' or reach our Delhi Head Office desk directly via WhatsApp/Mobile at +91 99998 89330, Tel: 011-46021221, or Email: business@dxhub.in. Our senior solution architects respond within 2 hours."
   }
 ];
 
@@ -65,7 +65,7 @@ const FaqSection = () => {
             </h2>
 
             <p className="text-sm text-slate-600 leading-relaxed font-normal">
-              Common questions about DXHUB Technology's custom software engineering, mobile app development, AWS cloud DevOps, and enterprise security.
+              Common questions about DXHUB LLP&apos;s custom software engineering, mobile app development, AWS cloud DevOps, and enterprise security.
             </p>
           </div>
 
@@ -94,7 +94,7 @@ const FaqSection = () => {
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
-                href="https://wa.me/919211651100"
+                href="https://wa.me/919999889330"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold text-emerald-800 bg-white border border-emerald-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 shadow-2xs transition-all duration-200"

@@ -147,13 +147,13 @@ const WebContactView = () => {
                   Contact Information
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed font-normal">
-                  Connect directly with our Noida engineering &amp; distribution hub for instant assistance.
+                  Connect directly with DXHUB LLP (Delhi Head Office) for instant business &amp; technical assistance.
                 </p>
               </div>
 
               {/* Direct 1-Click WhatsApp Card */}
               <a
-                href="https://wa.me/919211651100?text=Hi%20DXHUB%20Team%2C%20I%20would%20like%20to%20discuss%20a%20project."
+                href="https://wa.me/919999889330?text=Hi%20DXHUB%20LLP%20Team%2C%20I%20would%20like%20to%20discuss%20a%20project."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-center justify-between p-4 rounded-2xl bg-white border border-emerald-200 hover:border-emerald-400 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
@@ -168,7 +168,7 @@ const WebContactView = () => {
                     <p className="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
                       Chat on WhatsApp
                     </p>
-                    <p className="text-[11px] text-slate-500 font-medium">+91 92116 51100 • Instant Reply</p>
+                    <p className="text-[11px] text-slate-500 font-medium">+91 99998 89330 • Instant Reply</p>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-emerald-600 group-hover:translate-x-1 transition-transform" />
@@ -177,22 +177,42 @@ const WebContactView = () => {
               {/* Direct Contact Channels with Quick Copy */}
               <div className="space-y-3 pt-1 text-sm">
                 <div className="flex items-center justify-between gap-3 bg-white/95 rounded-2xl p-3.5 border border-slate-200/80 hover:border-blue-300 transition-colors">
-                  <a href="tel:+919211651100" className="flex items-center gap-3 text-slate-800 hover:text-blue-700 transition-colors">
+                  <a href="tel:+919999889330" className="flex items-center gap-3 text-slate-800 hover:text-blue-700 transition-colors">
                     <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
                       <Phone className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Direct Line</p>
-                      <p className="font-extrabold text-sm text-slate-900">+91 92116 51100</p>
+                      <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Mobile</p>
+                      <p className="font-extrabold text-sm text-slate-900">+91 99998 89330</p>
                     </div>
                   </a>
                   <button
                     type="button"
-                    onClick={() => handleCopy('+919211651100', 'phone')}
+                    onClick={() => handleCopy('9999889330', 'phone')}
                     className="p-2 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-400 hover:text-blue-700 border border-slate-200/75 transition-colors cursor-pointer"
-                    title="Copy Phone Number"
+                    title="Copy Mobile Number"
                   >
                     {copiedField === 'phone' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 bg-white/95 rounded-2xl p-3.5 border border-slate-200/80 hover:border-blue-300 transition-colors">
+                  <a href="tel:01146021221" className="flex items-center gap-3 text-slate-800 hover:text-blue-700 transition-colors">
+                    <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+                      <Phone className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Tel. No.</p>
+                      <p className="font-extrabold text-sm text-slate-900">011-46021221</p>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('011-46021221', 'tel')}
+                    className="p-2 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-400 hover:text-blue-700 border border-slate-200/75 transition-colors cursor-pointer"
+                    title="Copy Telephone Number"
+                  >
+                    {copiedField === 'tel' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </div>
 
@@ -222,8 +242,8 @@ const WebContactView = () => {
                   </div>
                   <div>
                     <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Head Office</p>
-                    <p className="text-xs sm:text-[13px] text-slate-700 font-medium leading-relaxed mt-0.5">
-                      Sector 62, Electronic City, Noida, Uttar Pradesh - 201309
+                    <p className="text-xs sm:text-[13px] text-slate-700 font-semibold leading-relaxed mt-0.5">
+                      Delhi, India (DXHUB LLP)
                     </p>
                   </div>
                 </div>
@@ -259,7 +279,7 @@ const WebContactView = () => {
 
                 <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <a
-                    href={`https://wa.me/919211651100?text=Hi%20DXHUB%20Team%2C%20I%20just%20submitted%20an%20inquiry%20for%20${encodeURIComponent(formData.service)}.`}
+                    href={`https://wa.me/919999889330?text=Hi%20DXHUB%20LLP%20Team%2C%20I%20just%20submitted%20an%20inquiry%20for%20${encodeURIComponent(formData.service)}.`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full sm:w-auto px-6 py-3 rounded-full text-xs font-bold text-white bg-[#25D366] hover:bg-[#20ba59] shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
@@ -348,7 +368,7 @@ const WebContactView = () => {
                       value={formData.phone}
                       onChange={handleChange}
                       required
-                      placeholder="+91 92116 51100"
+                      placeholder="+91 99998 89330"
                       className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-slate-900 placeholder-slate-400 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
                     />
                   </div>

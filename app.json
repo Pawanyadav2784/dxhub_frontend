@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "60bec567-6934-437a-8f5e-d7dd1a8b91cb"
+      }
+    },
+    "android": {
+      "package": "com.tanuy6479.frontend"
+    }
+  }
+}

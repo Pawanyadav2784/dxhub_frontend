@@ -1,23 +1,36 @@
 import { useState, useContext, useEffect } from "react"
-import { useNavigate, useParams } from "react-router-dom"
+import { useNavigate, useParams, useLocation } from "react-router-dom"
 import { FaArrowLeft, FaCloudUploadAlt, FaTimes, FaBox, FaTag, FaCheckCircle, FaStar, FaEye, FaPercent, FaShieldAlt } from "react-icons/fa"
 import { AuthContext } from "../../context/AuthContext"
 import productService from "../../services/productService"
 import uploadService from "../../services/uploadService"
-import { CATEGORIES_DATA } from "../../utils/categoryData"
+import api from "../../services/api"
+import { ENDPOINTS } from "../../utils/endpoints"
+import { CATEGORIES_DATA, getCategoryProfile } from "../../utils/categoryData"
 
 const AddProduct = () => {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { isVendor } = useContext(AuthContext)
+  const location = useLocation()
+  const { isVendor, isAdmin, user } = useContext(AuthContext)
+
+  const isFromAdmin = location.search.includes('from=admin') || location.state?.from === 'admin' || isAdmin || user?.role === 'admin'
+
+  const handleBack = () => {
+    if (isFromAdmin) {
+      navigate('/admin?tab=products')
+    } else {
+      navigate('/seller/dashboard')
+    }
+  }
   
   const [formData, setFormData] = useState({
     name: '',
     description: '',
     price: '',
     comparePrice: '',
-    category: 'Mobiles & Accessories',
-    subCategory: '',
+    category: 'Mobiles',
+    subCategory: 'Feature Phones',
     stock: '',
     material: '',
     weight: '',
@@ -29,9 +42,39 @@ const AddProduct = () => {
   const [uploadingImages, setUploadingImages] = useState(false)
   const [error, setError] = useState('')
   const [previewImages, setPreviewImages] = useState([])
+  const [categoryList, setCategoryList] = useState(CATEGORIES_DATA)
 
   useEffect(() => {
-    if (!isVendor) {
+    api.get(`${ENDPOINTS.CATEGORIES}?_t=${Date.now()}`)
+      .then(res => {
+        if (Array.isArray(res.data)) {
+          const activeCats = res.data
+            .filter(c => c.isActive !== false)
+            .map(c => ({
+              id: c.slug || c._id,
+              name: c.name,
+              slug: c.slug,
+              subcategories: Array.isArray(c.subcategories) ? c.subcategories.map(s => typeof s === 'string' ? s : s?.name).filter(Boolean) : []
+            }))
+          setCategoryList(activeCats)
+          if (!id && activeCats.length > 0) {
+            setFormData(prev => {
+              const hasCurrent = activeCats.some(c => c.name.toLowerCase() === (prev.category || '').toLowerCase())
+              if (hasCurrent) return prev
+              return {
+                ...prev,
+                category: activeCats[0].name,
+                subCategory: activeCats[0].subcategories?.[0] || ''
+              }
+            })
+          }
+        }
+      })
+      .catch(() => {})
+  }, [id])
+
+  useEffect(() => {
+    if (!isVendor && !isAdmin && user?.role !== 'admin') {
       navigate('/')
       return
     }
@@ -39,7 +82,7 @@ const AddProduct = () => {
     if (id) {
       fetchProduct()
     }
-  }, [id, isVendor, navigate])
+  }, [id, isVendor, isAdmin, user, navigate])
 
   const fetchProduct = async () => {
     try {
@@ -49,7 +92,7 @@ const AddProduct = () => {
         description: product.description || '',
         price: product.price || '',
         comparePrice: product.comparePrice || '',
-        category: product.category || 'Mobiles & Accessories',
+        category: product.category || 'Mobiles',
         subCategory: product.subCategory || '',
         stock: product.stock || '',
         material: product.material || '',
@@ -100,9 +143,9 @@ const AddProduct = () => {
     try {
       const productData = {
         ...formData,
-        price: parseFloat(formData.price),
+        price: parseFloat(formData.price) || 0,
         comparePrice: formData.comparePrice ? parseFloat(formData.comparePrice) : undefined,
-        stock: parseInt(formData.stock)
+        stock: formData.stock !== '' ? parseInt(formData.stock, 10) : 10
       }
 
       const productId = id || window.location.pathname.split('/').pop()
@@ -115,7 +158,7 @@ const AddProduct = () => {
         alert('Product added successfully!')
       }
       
-      navigate('/seller/dashboard')
+      handleBack()
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save product')
     } finally {
@@ -130,7 +173,26 @@ const AddProduct = () => {
     ? Math.round(((compareVal - priceVal) / compareVal) * 100)
     : 0
 
-  if (!isVendor) {
+  const categoryProfile = getCategoryProfile(formData.category)
+  const isPresetBrand = categoryProfile.brands.some(
+    b => b.toLowerCase() === (formData.material || '').trim().toLowerCase()
+  )
+
+  const toggleQuickSpec = (spec) => {
+    setFormData(prev => {
+      const current = (prev.dimensions || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean)
+      const exists = current.some(s => s.toLowerCase() === spec.toLowerCase())
+      const next = exists
+        ? current.filter(s => s.toLowerCase() !== spec.toLowerCase())
+        : [...current, spec]
+      return { ...prev, dimensions: next.join(', ') }
+    })
+  }
+
+  if (!isVendor && !isAdmin && user?.role !== 'admin') {
     return null
   }
 
@@ -143,16 +205,16 @@ const AddProduct = () => {
             <div className="flex items-center gap-4">
               <button
                 type="button"
-                onClick={() => navigate('/seller/dashboard')}
-                className="p-3 bg-white/10 hover:bg-white/20 text-white rounded-2xl transition border border-white/10 shadow-inner"
-                title="Back to Seller Dashboard"
+                onClick={handleBack}
+                className="p-3 bg-white/10 hover:bg-white/20 text-white rounded-2xl transition border border-white/10 shadow-inner cursor-pointer"
+                title={isFromAdmin ? "Back to Admin Dashboard" : "Back to Seller Dashboard"}
               >
                 <FaArrowLeft size={16} />
               </button>
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="bg-amber-400 text-slate-950 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full tracking-widest shadow-sm">
-                    DXHUB Seller Studio
+                    {isFromAdmin ? 'DXHUB Admin Studio' : 'DXHUB Seller Studio'}
                   </span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
@@ -166,7 +228,9 @@ const AddProduct = () => {
 
             <div className="hidden lg:flex items-center gap-2 bg-white/10 px-4 py-2 rounded-xl border border-white/10 backdrop-blur-md">
               <FaShieldAlt className="text-amber-400" />
-              <span className="text-xs text-white font-bold">Verified Vendor Account</span>
+              <span className="text-xs text-white font-bold">
+                {isFromAdmin ? 'Super Admin Authorized' : 'Verified Vendor Account'}
+              </span>
             </div>
           </div>
         </div>
@@ -293,7 +357,7 @@ const AddProduct = () => {
                     value={formData.name}
                     onChange={handleChange}
                     className="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition bg-slate-50/50 focus:bg-white"
-                    placeholder="e.g. Ultra HD Smart ANC Wireless Headphones 500"
+                    placeholder={categoryProfile.namePlaceholder}
                   />
                 </div>
 
@@ -412,17 +476,24 @@ const AddProduct = () => {
                     value={formData.category}
                     onChange={(e) => {
                       const newCat = e.target.value;
-                      const catObj = CATEGORIES_DATA.find(c => c.name === newCat || c.slug === newCat);
+                      const catObj = categoryList.find(c => 
+                        c.name?.toLowerCase() === newCat.toLowerCase() || 
+                        c.slug?.toLowerCase() === newCat.toLowerCase()
+                      ) || CATEGORIES_DATA.find(c => 
+                        c.name?.toLowerCase() === newCat.toLowerCase() || 
+                        c.slug?.toLowerCase() === newCat.toLowerCase()
+                      );
+                      const defaultSub = catObj?.subcategories?.[0] || '';
                       setFormData(prev => ({
                         ...prev,
                         category: newCat,
-                        subCategory: catObj?.subcategories?.[0] || ''
+                        subCategory: defaultSub
                       }));
                     }}
                     className="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 bg-slate-50/50 outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition"
                   >
-                    {CATEGORIES_DATA.map(cat => (
-                      <option key={cat.id} value={cat.name}>{cat.name}</option>
+                    {categoryList.map(cat => (
+                      <option key={cat.id || cat.slug || cat.name} value={cat.name}>{cat.name}</option>
                     ))}
                   </select>
                 </div>
@@ -438,13 +509,20 @@ const AddProduct = () => {
                     className="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 bg-slate-50/50 outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition"
                   >
                     <option value="">Select Subcategory (Optional)</option>
-                    {(
-                      CATEGORIES_DATA.find(
-                        c => c.name.toLowerCase() === formData.category.toLowerCase() || c.slug.toLowerCase() === formData.category.toLowerCase()
-                      )?.subcategories || []
-                    ).map((sub, idx) => (
-                      <option key={idx} value={sub}>{sub}</option>
-                    ))}
+                    {(() => {
+                      const activeCat = categoryList.find(
+                        c => (c.name && c.name.toLowerCase() === (formData.category || '').toLowerCase()) ||
+                             (c.slug && c.slug.toLowerCase() === (formData.category || '').toLowerCase())
+                      ) || CATEGORIES_DATA.find(
+                        c => (c.name && c.name.toLowerCase() === (formData.category || '').toLowerCase()) ||
+                             (c.slug && c.slug.toLowerCase() === (formData.category || '').toLowerCase())
+                      );
+                      const subs = activeCat?.subcategories || [];
+                      return subs.map((sub, idx) => {
+                        const subName = typeof sub === 'string' ? sub : (sub?.name || '');
+                        return <option key={idx} value={subName}>{subName}</option>;
+                      });
+                    })()}
                   </select>
                 </div>
 
@@ -452,14 +530,51 @@ const AddProduct = () => {
                   <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
                     Brand / Manufacturer
                   </label>
+                  <select
+                    value={isPresetBrand ? categoryProfile.brands.find(b => b.toLowerCase() === formData.material.trim().toLowerCase()) : (formData.material ? '__custom__' : '')}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      if (val === '__custom__') {
+                        setFormData(prev => ({ ...prev, material: '' }))
+                      } else {
+                        setFormData(prev => ({ ...prev, material: val }))
+                      }
+                    }}
+                    className="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 bg-slate-50/50 outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition mb-2 cursor-pointer"
+                  >
+                    <option value="">Select Brand ({formData.category})</option>
+                    {categoryProfile.brands.map((brand) => (
+                      <option key={brand} value={brand}>{brand}</option>
+                    ))}
+                    <option value="__custom__">+ Type Other / Custom Brand</option>
+                  </select>
                   <input
                     type="text"
                     name="material"
                     value={formData.material}
                     onChange={handleChange}
-                    className="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition bg-slate-50/50 focus:bg-white"
-                    placeholder="e.g. Samsung, Boat, Sony, LG"
+                    className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition bg-slate-50/50 focus:bg-white"
+                    placeholder={categoryProfile.brandPlaceholder}
                   />
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {categoryProfile.brands.slice(0, 6).map((brand) => {
+                      const selected = formData.material.trim().toLowerCase() === brand.toLowerCase()
+                      return (
+                        <button
+                          key={brand}
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, material: brand }))}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border ${
+                            selected
+                              ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                              : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-blue-50 hover:text-blue-700'
+                          }`}
+                        >
+                          {brand}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
 
                 <div>
@@ -472,13 +587,32 @@ const AddProduct = () => {
                     value={formData.weight}
                     onChange={handleChange}
                     className="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition bg-slate-50/50 focus:bg-white"
-                    placeholder="e.g. 1 Year Brand Warranty"
+                    placeholder={categoryProfile.warrantyPlaceholder}
                   />
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {categoryProfile.quickWarranties.map((w) => {
+                      const selected = formData.weight.trim().toLowerCase() === w.toLowerCase()
+                      return (
+                        <button
+                          key={w}
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, weight: w }))}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border ${
+                            selected
+                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                              : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700'
+                          }`}
+                        >
+                          {w}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
 
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
-                    Technical Specifications
+                    Technical Specifications ({formData.category})
                   </label>
                   <input
                     type="text"
@@ -486,8 +620,27 @@ const AddProduct = () => {
                     value={formData.dimensions}
                     onChange={handleChange}
                     className="w-full border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition bg-slate-50/50 focus:bg-white"
-                    placeholder="e.g. 8GB RAM, 128GB Storage, 5000mAh Battery"
+                    placeholder={categoryProfile.specPlaceholder}
                   />
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {categoryProfile.quickSpecs.map((spec) => {
+                      const active = (formData.dimensions || '').toLowerCase().includes(spec.toLowerCase())
+                      return (
+                        <button
+                          key={spec}
+                          type="button"
+                          onClick={() => toggleQuickSpec(spec)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border ${
+                            active
+                              ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
+                              : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-purple-50 hover:text-purple-700'
+                          }`}
+                        >
+                          {active ? `✓ ${spec}` : `+ ${spec}`}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
@@ -496,8 +649,8 @@ const AddProduct = () => {
             <div className="flex items-center gap-4 pt-2">
               <button
                 type="button"
-                onClick={() => navigate('/seller/dashboard')}
-                className="w-1/3 bg-white hover:bg-slate-100 text-slate-700 font-extrabold py-4 rounded-2xl border border-slate-200 transition text-sm shadow-sm"
+                onClick={handleBack}
+                className="w-1/3 bg-white hover:bg-slate-100 text-slate-700 font-extrabold py-4 rounded-2xl border border-slate-200 transition text-sm shadow-sm cursor-pointer"
               >
                 Cancel
               </button>

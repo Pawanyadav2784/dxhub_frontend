@@ -13,8 +13,12 @@ export const GuestRoute = ({ children }) => {
   // Auth load hone tak kuch mat karo
   if (loading) return <PageLoader />
 
-  // Pehle se logged in hai → home bhejo
-  if (user) return <Navigate to="/" replace />
+  // Pehle se logged in hai → unke specific dashboard par bhejo
+  if (user) {
+    if (user.role === 'admin') return <Navigate to="/admin" replace />
+    if (user.role === 'vendor') return <Navigate to="/seller/dashboard" replace />
+    return <Navigate to="/store" replace />
+  }
 
   return children
 }

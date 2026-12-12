@@ -6,16 +6,19 @@ import { AuthContext } from "../../context/AuthContext"
 import { useCart } from "../../hooks/useCart"
 import { WishlistContext } from "../../context/WishlistContext"
 import productService from "../../services/productService"
+import api from "../../services/api"
+import { ENDPOINTS } from "../../utils/endpoints"
 import { CATEGORIES_DATA } from "../../utils/categoryData"
 
 import Logo from "../Logo"
 
 const Navbar = () => {
-  const { user, logout, isVendor } = useContext(AuthContext)
+  const { user, logout, isVendor, isAdmin } = useContext(AuthContext)
   const { cartItems, clearCart } = useCart()
   const { wishlistCount } = useContext(WishlistContext)
   const navigate = useNavigate()
 
+  const [categoriesList, setCategoriesList] = useState(CATEGORIES_DATA)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [activeCategory, setActiveCategory] = useState(CATEGORIES_DATA[0])
   const [userOpen, setUserOpen] = useState(false)
@@ -27,6 +30,28 @@ const Navbar = () => {
 
   const userMenuRef = useRef(null)
   const searchRef = useRef(null)
+
+  useEffect(() => {
+    api.get(`${ENDPOINTS.CATEGORIES}?_t=${Date.now()}`)
+      .then(res => {
+        if (Array.isArray(res.data)) {
+          const dbCats = res.data
+            .filter(c => c.isActive !== false && c.showInMenu !== false)
+            .map(c => ({
+              id: c.slug || c._id,
+              name: c.name,
+              slug: c.slug,
+              image: c.image || `/categories/${c.slug}.png`,
+              subcategories: Array.isArray(c.subcategories) ? c.subcategories : []
+            }))
+          setCategoriesList(dbCats)
+          if (dbCats.length > 0) {
+            setActiveCategory(dbCats[0])
+          }
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -147,7 +172,7 @@ const Navbar = () => {
             >
               {/* Main Categories Sidebar */}
               <div className="w-56 bg-gray-50 border-r border-gray-100 py-2 max-h-[440px] overflow-y-auto custom-scrollbar">
-                {CATEGORIES_DATA.map((cat) => (
+                {categoriesList.map((cat) => (
                   <div
                     key={cat.id}
                     onMouseEnter={() => setActiveCategory(cat)}
@@ -180,16 +205,20 @@ const Navbar = () => {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                      {activeCategory.subcategories.map((sub, idx) => (
-                        <Link
-                          key={idx}
-                          to={`/shop?category=${encodeURIComponent(activeCategory.name)}&subcategory=${encodeURIComponent(sub)}`}
-                          onClick={() => setCategoriesOpen(false)}
-                          className="p-2 rounded-md text-xs text-gray-700 hover:bg-blue-50 hover:text-blue-600 font-medium transition border border-transparent hover:border-blue-100 truncate"
-                        >
-                          • {sub}
-                        </Link>
-                      ))}
+                      {(Array.isArray(activeCategory?.subcategories) ? activeCategory.subcategories : []).map((sub, idx) => {
+                        const subName = typeof sub === 'string' ? sub : (sub?.name || '')
+                        if (!subName) return null
+                        return (
+                          <Link
+                            key={idx}
+                            to={`/shop?category=${encodeURIComponent(activeCategory.name)}&subcategory=${encodeURIComponent(subName)}`}
+                            onClick={() => setCategoriesOpen(false)}
+                            className="p-2 rounded-md text-xs text-gray-700 hover:bg-blue-50 hover:text-blue-600 font-medium transition border border-transparent hover:border-blue-100 truncate"
+                          >
+                            • {subName}
+                          </Link>
+                        )
+                      })}
                     </div>
                   </div>
                 )}
@@ -205,7 +234,16 @@ const Navbar = () => {
             About
           </Link>
 
-          {isVendor && (
+          {isAdmin && (
+            <Link 
+              to="/admin" 
+              className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold px-3.5 py-1 rounded-full text-xs shadow-md whitespace-nowrap transition hover:scale-105 flex items-center gap-1"
+            >
+              👑 Admin Dashboard
+            </Link>
+          )}
+
+          {(isVendor || isAdmin) && (
             <Link 
               to="/seller/dashboard" 
               className="bg-amber-400 hover:bg-yellow-300 text-slate-950 font-bold px-3 py-1 rounded-full text-xs shadow-sm whitespace-nowrap transition hover:scale-105"
@@ -240,6 +278,24 @@ const Navbar = () => {
                       <p className="font-semibold text-sm">{user.name}</p>
                       <p className="text-xs text-gray-500 uppercase">{user.role}</p>
                     </div>
+                    {isAdmin && (
+                      <Link
+                        to="/admin"
+                        className="block px-4 py-2 hover:bg-purple-50 text-sm font-bold text-purple-700 border-b border-purple-100 flex items-center gap-1.5"
+                        onClick={() => setUserOpen(false)}
+                      >
+                        👑 Admin Dashboard
+                      </Link>
+                    )}
+                    {(isVendor || isAdmin) && (
+                      <Link
+                        to="/seller/dashboard"
+                        className="block px-4 py-2 hover:bg-gray-100 text-sm font-medium text-slate-700"
+                        onClick={() => setUserOpen(false)}
+                      >
+                        Seller Dashboard
+                      </Link>
+                    )}
                     <Link
                       to="/my-orders"
                       className="block px-4 py-2 hover:bg-gray-100 text-sm"
@@ -247,15 +303,6 @@ const Navbar = () => {
                     >
                       My Orders
                     </Link>
-                    {isVendor && (
-                      <Link
-                        to="/seller/dashboard"
-                        className="block px-4 py-2 hover:bg-gray-100 text-sm"
-                        onClick={() => setUserOpen(false)}
-                      >
-                        Dashboard
-                      </Link>
-                    )}
                     <button
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-2 hover:bg-gray-100 flex items-center gap-2 text-sm text-red-600"
@@ -345,17 +392,17 @@ const Navbar = () => {
 
             {mobileCategoriesOpen && (
               <div className="pl-3 space-y-2 bg-blue-800 rounded-lg p-3 mt-1 max-h-80 overflow-y-auto">
-                {CATEGORIES_DATA.map((cat) => (
-                  <div key={cat.id} className="border-b border-blue-700/50 pb-2 last:border-b-0">
+                {categoriesList.map((cat) => (
+                  <div key={cat.id || cat._id} className="border-b border-blue-700/50 pb-2 last:border-b-0">
                     <button
                       className="flex items-center justify-between text-xs font-semibold py-1.5 w-full text-yellow-200"
-                      onClick={() => setExpandedMobileCategory(expandedMobileCategory === cat.id ? null : cat.id)}
+                      onClick={() => setExpandedMobileCategory(expandedMobileCategory === (cat.id || cat._id) ? null : (cat.id || cat._id))}
                     >
                       <span>{cat.name}</span>
-                      <FaChevronDown className={`transition-transform ${expandedMobileCategory === cat.id ? 'rotate-180' : ''}`} size={10} />
+                      <FaChevronDown className={`transition-transform ${expandedMobileCategory === (cat.id || cat._id) ? 'rotate-180' : ''}`} size={10} />
                     </button>
 
-                    {expandedMobileCategory === cat.id && (
+                    {expandedMobileCategory === (cat.id || cat._id) && (
                       <div className="pl-3 py-1 space-y-1">
                         <Link
                           to={`/shop?category=${encodeURIComponent(cat.name)}`}
@@ -364,16 +411,20 @@ const Navbar = () => {
                         >
                           All {cat.name}
                         </Link>
-                        {cat.subcategories.map((sub, idx) => (
-                          <Link
-                            key={idx}
-                            to={`/shop?category=${encodeURIComponent(cat.name)}&subcategory=${encodeURIComponent(sub)}`}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="block text-[11px] text-blue-100 py-0.5 hover:text-white"
-                          >
-                            • {sub}
-                          </Link>
-                        ))}
+                        {(Array.isArray(cat.subcategories) ? cat.subcategories : []).map((sub, idx) => {
+                          const subName = typeof sub === 'string' ? sub : (sub?.name || '')
+                          if (!subName) return null
+                          return (
+                            <Link
+                              key={idx}
+                              to={`/shop?category=${encodeURIComponent(cat.name)}&subcategory=${encodeURIComponent(subName)}`}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="block text-[11px] text-blue-100 py-0.5 hover:text-white"
+                            >
+                              • {subName}
+                            </Link>
+                          )
+                        })}
                       </div>
                     )}
                   </div>
@@ -404,14 +455,16 @@ const Navbar = () => {
                 <p className="font-semibold text-sm">{user.name}</p>
                 <p className="text-xs text-blue-200 uppercase">{user.role}</p>
               </div>
-              <Link
-                to="/my-orders"
-                className="block py-2 hover:text-yellow-300 text-sm"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                My Orders
-              </Link>
-              {isVendor && (
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="block py-2 text-yellow-300 font-bold text-sm flex items-center gap-1.5"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  👑 Admin Dashboard
+                </Link>
+              )}
+              {(isVendor || isAdmin) && (
                 <Link
                   to="/seller/dashboard"
                   className="block py-2 hover:text-yellow-300 text-sm"
@@ -420,6 +473,13 @@ const Navbar = () => {
                   Seller Dashboard
                 </Link>
               )}
+              <Link
+                to="/my-orders"
+                className="block py-2 hover:text-yellow-300 text-sm"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                My Orders
+              </Link>
               <button
                 onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
                 className="block py-2 text-red-300 hover:text-red-100 text-sm"

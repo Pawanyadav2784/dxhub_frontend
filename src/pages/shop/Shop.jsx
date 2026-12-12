@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { FaSearch, FaStar, FaShoppingCart, FaBolt } from "react-icons/fa"
 import { useCart } from "../../hooks/useCart"
 import productService from "../../services/productService"
+import api from "../../services/api"
+import { ENDPOINTS } from "../../utils/endpoints"
 import { CATEGORIES_DATA } from "../../utils/categoryData"
 
 const ProductCard = ({ product, onAddToCart, onBuyNow, delay }) => {
@@ -111,6 +113,7 @@ const Shop = () => {
   const [searchParams] = useSearchParams()
 
   const [products, setProducts] = useState([])
+  const [liveCategories, setLiveCategories] = useState(CATEGORIES_DATA)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [searchInput, setSearchInput] = useState(searchParams.get('search') || "")
@@ -119,8 +122,26 @@ const Shop = () => {
   const selectedCategory = searchParams.get('category') || ""
   const selectedSubcategory = searchParams.get('subcategory') || ""
 
-  const activeCategoryObj = CATEGORIES_DATA.find(
-    (cat) => cat.name.toLowerCase() === selectedCategory.toLowerCase() || cat.slug.toLowerCase() === selectedCategory.toLowerCase()
+  useEffect(() => {
+    api.get(`${ENDPOINTS.CATEGORIES}?_t=${Date.now()}`)
+      .then((res) => {
+        if (Array.isArray(res.data)) {
+          const active = res.data
+            .filter((c) => c.isActive !== false)
+            .map((c) => ({
+              id: c.slug || c._id,
+              name: c.name,
+              slug: c.slug,
+              subcategories: Array.isArray(c.subcategories) ? c.subcategories : []
+            }))
+          setLiveCategories(active)
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  const activeCategoryObj = liveCategories.find(
+    (cat) => cat.name.toLowerCase() === selectedCategory.toLowerCase() || (cat.slug || '').toLowerCase() === selectedCategory.toLowerCase()
   )
 
   useEffect(() => {
@@ -258,7 +279,7 @@ const Shop = () => {
               >
                 All Categories
               </button>
-              {CATEGORIES_DATA.map((cat) => {
+              {liveCategories.map((cat) => {
                 const isSelected = selectedCategory.toLowerCase() === cat.name.toLowerCase()
                 return (
                   <button

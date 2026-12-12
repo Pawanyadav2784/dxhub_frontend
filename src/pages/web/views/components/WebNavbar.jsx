@@ -9,11 +9,12 @@
  * - Compact Royal Blue Store button with periodic automatic light sheen sweep
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Menu, X, ChevronRight } from 'lucide-react';
 import Trolley3DIcon from './Trolley3DIcon';
+import { AuthContext } from '../../../../context/AuthContext';
 
 const NAV_LINKS = [
   { name: 'Home', path: '/' },
@@ -23,6 +24,7 @@ const NAV_LINKS = [
 ];
 
 const WebNavbar = () => {
+  const { user, isAdmin, isVendor } = useContext(AuthContext);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -63,7 +65,7 @@ const WebNavbar = () => {
               <div className="relative w-11 h-11 rounded-full p-0.5 ring-2 ring-blue-600 shadow-sm shadow-blue-600/20 group-hover:ring-indigo-600 group-hover:shadow-md group-hover:shadow-blue-600/30 group-hover:scale-105 group-hover:rotate-3 transition-all duration-300 ease-out flex items-center justify-center bg-white overflow-hidden">
                 <img
                   src="/dxhub_logo_clean.png"
-                  alt="DXHUB Technology Official Logo"
+                  alt="DXHUB LLP Official Logo"
                   className="w-full h-full object-contain rounded-full transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
@@ -76,11 +78,11 @@ const WebNavbar = () => {
                   <span className="absolute -bottom-1 left-0 h-[2.5px] w-0 group-hover:w-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-300 ease-out" />
                 </span>
                 <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 tracking-wider uppercase border border-blue-200/80 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-all duration-300 shadow-2xs leading-none">
-                  Technology
+                  LLP
                 </span>
               </div>
-              <span className="text-[9.5px] font-bold text-slate-700 group-hover:text-slate-900 tracking-[0.16em] uppercase transition-colors duration-300 leading-none">
-                IT & Smart Commerce
+              <span className="text-[9.5px] font-bold text-slate-700 group-hover:text-slate-900 tracking-[0.14em] uppercase transition-colors duration-300 leading-none">
+                Technologies Make Easier
               </span>
             </div>
           </Link>
@@ -112,8 +114,32 @@ const WebNavbar = () => {
             })}
           </nav>
 
-          {/* ── RIGHT ACTION AREA (BALANCED YELLOW STORE BUTTON WITH 3D TROLLEY) ── */}
-          <div className="hidden sm:flex items-center gap-3">
+          {/* ── RIGHT ACTION AREA (DASHBOARD SHORTCUTS & STORE BUTTON) ── */}
+          <div className="hidden sm:flex items-center gap-2.5">
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-sm transition hover:scale-105"
+              >
+                👑 Admin Dashboard
+              </Link>
+            )}
+            {isVendor && !isAdmin && (
+              <Link
+                to="/seller/dashboard"
+                className="px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition hover:scale-105"
+              >
+                Seller Dashboard
+              </Link>
+            )}
+            {!user && (
+              <Link
+                to="/login"
+                className="px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-slate-100 transition"
+              >
+                Sign In
+              </Link>
+            )}
             <Link
               to="/store"
               className="relative group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-extrabold tracking-wide uppercase text-slate-950 bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:from-yellow-300 hover:to-amber-400 border border-amber-300 shadow-sm shadow-amber-500/25 hover:shadow-md hover:shadow-amber-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 overflow-hidden"
@@ -170,6 +196,39 @@ const WebNavbar = () => {
               </Link>
             );
           })}
+
+          {isAdmin && (
+            <Link
+              to="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-bold bg-purple-50 text-purple-700 border border-purple-200"
+            >
+              <span>👑 Super Admin Dashboard</span>
+              <ChevronRight className="w-4 h-4 text-purple-400" />
+            </Link>
+          )}
+
+          {isVendor && !isAdmin && (
+            <Link
+              to="/seller/dashboard"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-bold bg-blue-50 text-blue-700 border border-blue-200"
+            >
+              <span>Seller Dashboard</span>
+              <ChevronRight className="w-4 h-4 text-blue-400" />
+            </Link>
+          )}
+
+          {!user && (
+            <Link
+              to="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <span>Sign In / Login</span>
+              <ChevronRight className="w-4 h-4 text-slate-400" />
+            </Link>
+          )}
 
           <div className="pt-2.5 border-t border-slate-100">
             <Link

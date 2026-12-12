@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom"
+import { Routes, Route, Navigate } from "react-router-dom"
 
 // Guards
 import { GuestRoute, ProtectedRoute, RoleRoute } from "./guards"
@@ -30,7 +30,6 @@ import Policy from "../pages/policy/Policy"
 import Invoice from "../pages/orders/Invoice"
 import SupportTickets from "../pages/support/SupportTickets"
 import Returns from "../pages/returns/Returns"
-import AdminReturns from "../pages/admin/AdminReturns"
 
 // 🛡️ DXHUB Enterprise MDM Architecture (MVC Pattern)
 import WebLayout from "../pages/web/views/components/WebLayout"
@@ -221,7 +220,7 @@ const AppRoutes = () => {
       <Route
         path="/admin"
         element={
-          <RoleRoute allowedRoles={["admin"]}>
+          <RoleRoute allowedRoles={["admin", "vendor"]}>
             <AdminDashboard />
           </RoleRoute>
         }
@@ -229,8 +228,8 @@ const AppRoutes = () => {
       <Route
         path="/admin/returns"
         element={
-          <RoleRoute allowedRoles={["admin"]}>
-            <AdminReturns />
+          <RoleRoute allowedRoles={["admin", "vendor"]}>
+            <Navigate to="/admin?tab=returns" replace />
           </RoleRoute>
         }
       />

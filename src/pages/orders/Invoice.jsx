@@ -45,9 +45,10 @@ const Invoice = () => {
         <article className="bg-white shadow p-8 md:p-12 print:shadow-none">
           <header className="flex justify-between gap-6 border-b pb-6 mb-6">
             <div>
-              <h1 className="text-3xl font-bold">DXHUB</h1>
-              <p className="text-gray-500">Electronics & Gadgets</p>
-              <p className="text-sm text-gray-500 mt-2">business@dxhub.in</p>
+              <h1 className="text-3xl font-bold">DXHUB LLP</h1>
+              <p className="text-gray-500 text-sm">Technologies Make Easier</p>
+              <p className="text-xs text-gray-500 mt-2">Head Office: Delhi | Mob: 9999889330 | Tel: 011-46021221</p>
+              <p className="text-sm text-gray-500">business@dxhub.in</p>
             </div>
             <div className="text-right">
               <h2 className="text-2xl font-bold">INVOICE</h2>

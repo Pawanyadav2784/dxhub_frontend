@@ -83,7 +83,7 @@ Go to Account Settings > Security > Change Password`
 - Delete your account
 - Opt-out of marketing emails
 
-**Contact:** privacy@dxhub.in`
+**Contact:** business@dxhub.in`
     },
     "terms": {
       title: "Terms & Conditions",
@@ -106,14 +106,14 @@ Go to Account Settings > Security > Change Password`
 - Orders once placed cannot be modified
 
 **Intellectual Property:**
-- All content is owned by DXHUB
+- All content is owned by DXHUB LLP
 - No copying without permission
 
 **Liability:**
 - We're not liable for any damages
 - Our liability is limited to order value
 
-**Contact:** legal@dxhub.in`
+**Contact:** business@dxhub.in`
     }
   }
 

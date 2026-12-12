@@ -16,23 +16,41 @@ const Login = () => {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
+  const [errorField, setErrorField] = useState("")
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
-  // Redirect if already logged in
-  if (user) return <Navigate to={redirectTo} replace />
+  // Redirect if already logged in to their dedicated dashboard
+  if (user) {
+    if (user.role === 'admin') return <Navigate to="/admin" replace />
+    if (user.role === 'vendor') return <Navigate to="/seller/dashboard" replace />
+    return <Navigate to="/store" replace />
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError("")
+    setErrorField("")
     setLoading(true)
 
     const result = await login(email, password)
     
     if (result.success) {
-      navigate(redirectTo, { replace: true })
+      const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}')
+      const targetRole = userInfo?.role || ''
+      
+      if (redirectTo && redirectTo !== '/' && redirectTo !== '/login') {
+        navigate(redirectTo, { replace: true })
+      } else if (targetRole === 'admin') {
+        navigate('/admin', { replace: true })
+      } else if (targetRole === 'vendor') {
+        navigate('/seller/dashboard', { replace: true })
+      } else {
+        navigate('/store', { replace: true })
+      }
     } else {
-      setError(result.message || "Invalid email or password.")
+      setError(result.message || "Email or password is incorrect.")
+      setErrorField(result.field || "")
     }
     setLoading(false)
   }
@@ -134,12 +152,12 @@ const Login = () => {
             <AnimatePresence>
               {error && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="mb-4 p-3.5 rounded-xl bg-red-50 border-2 border-red-400 text-red-700 text-xs font-bold flex items-center gap-2.5 shadow-sm"
                 >
-                  <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+                  <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
                   <span>{error}</span>
                 </motion.div>
               )}
@@ -153,16 +171,23 @@ const Login = () => {
                   Email Address
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <div className={`absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none ${errorField === 'email' ? 'text-red-500' : 'text-slate-400'}`}>
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
                     type="email"
                     required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                      if (error) { setError(""); setErrorField("") }
+                    }}
                     placeholder="name@example.com"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10 transition-all duration-200"
+                    className={`w-full pl-10 pr-4 py-3 rounded-xl border text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-4 transition-all duration-200 ${
+                      errorField === 'email'
+                        ? 'border-red-500 bg-red-50/40 focus:border-red-600 focus:ring-red-500/15'
+                        : 'border-slate-200 bg-slate-50/50 focus:border-blue-600 focus:ring-blue-600/10'
+                    }`}
                   />
                 </div>
               </div>
@@ -181,16 +206,23 @@ const Login = () => {
                   </Link>
                 </div>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <div className={`absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none ${errorField === 'password' ? 'text-red-500' : 'text-slate-400'}`}>
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
                     type={showPassword ? "text" : "password"}
                     required
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value)
+                      if (error) { setError(""); setErrorField("") }
+                    }}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10 transition-all duration-200"
+                    className={`w-full pl-10 pr-10 py-3 rounded-xl border text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-4 transition-all duration-200 ${
+                      errorField === 'password'
+                        ? 'border-red-500 bg-red-50/40 focus:border-red-600 focus:ring-red-500/15'
+                        : 'border-slate-200 bg-slate-50/50 focus:border-blue-600 focus:ring-blue-600/10'
+                    }`}
                   />
                   <button
                     type="button"

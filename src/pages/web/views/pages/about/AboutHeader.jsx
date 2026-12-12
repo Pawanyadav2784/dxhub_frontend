@@ -84,7 +84,7 @@ const AboutHeader = () => {
               <div className="relative rounded-[18px] overflow-hidden bg-[#f4f8ff] aspect-[16/10]">
                 <motion.img
                   src="/banners/about_light_banner.jpg"
-                  alt="DXHUB Technology About Global IT & Enterprise Ecosystem"
+                  alt="DXHUB LLP About Global IT & Enterprise Ecosystem"
                   animate={{ scale: [1, 1.045, 1] }}
                   transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
                   className="w-full h-full object-cover object-center will-change-transform"
@@ -102,7 +102,7 @@ const AboutHeader = () => {
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-[11px] font-extrabold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              <span>About DXHUB Technology</span>
+              <span>About DXHUB LLP • Technologies Make Easier</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-slate-900 tracking-tight leading-[1.13]">
@@ -113,7 +113,7 @@ const AboutHeader = () => {
             </h1>
 
             <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed font-normal max-w-2xl">
-              DXHUB Technology unites cutting-edge software engineering — custom web &amp; mobile platforms, AWS cloud infrastructure, and Sentinel MDM security — with an expansive nationwide supply chain for smart consumer electronics.
+              DXHUB LLP unites cutting-edge software engineering — custom web &amp; mobile platforms, AWS cloud infrastructure, and Sentinel MDM security — with an expansive nationwide supply chain from our Delhi Head Office.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">

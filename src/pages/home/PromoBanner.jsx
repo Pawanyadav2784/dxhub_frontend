@@ -2,6 +2,8 @@ import { motion as Motion } from "framer-motion";
 import { ShoppingCart, Sparkles, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import api from "../../services/api";
+import { ENDPOINTS } from "../../utils/endpoints";
 
 const slides = [
   {
@@ -36,21 +38,46 @@ const slides = [
 
 const PromoBanner = () => {
   const navigate = useNavigate();
+  const [activeSlides, setActiveSlides] = useState(slides);
   const [current, setCurrent] = useState(0);
   const [typedText, setTypedText] = useState("");
 
+  // Live Banners Fetch from Database
+  useEffect(() => {
+    api.get(ENDPOINTS.BANNERS)
+      .then(res => {
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          const live = res.data.filter(b => b.isActive !== false);
+          if (live.length > 0) {
+            const mapped = live.map(b => ({
+              title: b.title || "Exclusive Flash Deals",
+              subtitle: b.subtitle || "Premium electronics at unbeatable marketplace prices",
+              image: b.imageUrl,
+              category: b.category || "Mobiles",
+              badge: b.tag || (b.discount || "⚡ SPECIAL OFFER"),
+              link: b.link || `/shop?category=${b.category || 'mobiles'}`
+            }));
+            setActiveSlides(mapped);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Auto slide interval
   useEffect(() => {
+    if (activeSlides.length <= 1) return;
     const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % slides.length);
+      setCurrent((prev) => (prev + 1) % activeSlides.length);
     }, 5500);
     return () => clearInterval(timer);
-  }, []);
+  }, [activeSlides.length]);
 
   // Typing Effect
   useEffect(() => {
+    if (!activeSlides[current]) return;
     let i = 0;
-    const text = slides[current].title;
+    const text = activeSlides[current].title || "Special Offer";
     setTypedText("");
 
     const typing = setInterval(() => {
@@ -60,7 +87,9 @@ const PromoBanner = () => {
     }, 40);
 
     return () => clearInterval(typing);
-  }, [current]);
+  }, [current, activeSlides]);
+
+  const activeItem = activeSlides[current] || activeSlides[0] || slides[0];
 
   return (
     <section
@@ -83,13 +112,13 @@ const PromoBanner = () => {
         {/* LEFT TEXT CONTENT */}
         <div className="z-10 w-full max-w-2xl text-center md:text-left space-y-1 md:space-y-4">
           <Motion.span
-            key={slides[current].badge}
+            key={activeItem.badge}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             className="inline-flex items-center gap-1 bg-blue-600/20 border border-blue-400/30 text-amber-300 text-[9px] md:text-xs font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-md"
           >
             <Sparkles className="w-2.5 h-2.5 md:w-3.5 md:h-3.5 text-amber-400" />
-            <span>{slides[current].badge}</span>
+            <span>{activeItem.badge}</span>
           </Motion.span>
 
           <h1 className="text-lg sm:text-3xl md:text-6xl font-black leading-tight tracking-tight text-white min-h-[30px] sm:min-h-[60px] md:min-h-[120px] flex items-center justify-center md:justify-start">
@@ -100,13 +129,13 @@ const PromoBanner = () => {
           </h1>
 
           <Motion.p
-            key={slides[current].subtitle}
+            key={activeItem.subtitle}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
             className="text-slate-300 text-[11px] sm:text-base md:text-lg max-w-xl font-normal leading-tight line-clamp-1 md:line-clamp-none"
           >
-            {slides[current].subtitle}
+            {activeItem.subtitle}
           </Motion.p>
 
           {/* MOBILE NATIVE APP FULL LARGER IMAGE SHOWCASE (< md) */}
@@ -119,15 +148,20 @@ const PromoBanner = () => {
               className="w-full max-w-[360px] h-52 sm:h-60 mx-auto relative rounded-2xl overflow-hidden border border-slate-700/80 shadow-xl bg-slate-900"
             >
               <img
-                src={slides[current].image}
-                alt={slides[current].title}
-                className="w-full h-full object-cover filter saturate-[1.15]"
+                src={activeItem.image}
+                alt="Ambient blur"
+                className="absolute inset-0 w-full h-full object-cover blur-lg opacity-40 pointer-events-none"
+              />
+              <img
+                src={activeItem.image}
+                alt={activeItem.title}
+                className="relative z-10 w-full h-full object-contain p-3 filter saturate-[1.15]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent pointer-events-none" />
               <div className="absolute bottom-2 left-2 right-2 bg-slate-950/85 backdrop-blur-md px-3 py-1 rounded-xl border border-white/10 flex items-center justify-between text-xs text-amber-300 font-extrabold shadow-md">
-                <span>{slides[current].category}</span>
+                <span>{activeItem.category}</span>
                 <span className="text-[10px] text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                  Original DSLR
+                  Original Asset
                 </span>
               </div>
             </Motion.div>
@@ -136,10 +170,10 @@ const PromoBanner = () => {
           {/* SIDE-BY-SIDE (LEFT-RIGHT) BUTTON ACTIONS ON MOBILE */}
           <div className="grid grid-cols-2 gap-2 pt-1 md:pt-4 md:flex md:flex-row md:justify-start w-full max-w-[360px] md:max-w-none mx-auto md:mx-0">
             <button
-              onClick={() => navigate(`/shop?category=${encodeURIComponent(slides[current].category)}`)}
+              onClick={() => navigate(activeItem.link || `/shop?category=${encodeURIComponent(activeItem.category)}`)}
               className="rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-500 hover:to-yellow-600 px-2.5 md:px-7 py-2 md:py-3.5 text-xs md:text-sm font-extrabold text-slate-950 transition-all shadow-lg shadow-amber-400/20 cursor-pointer flex items-center justify-center gap-1"
             >
-              <span className="truncate">Shop {slides[current].category}</span>
+              <span className="truncate">Shop {activeItem.category}</span>
               <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
             </button>
 
@@ -155,17 +189,21 @@ const PromoBanner = () => {
 
         {/* DESKTOP RIGHT AI DSLR IMAGE SHOWCASE (>= md) */}
         <Motion.div
-          key={slides[current].image}
+          key={activeItem.image}
           initial={{ opacity: 0, scale: 0.9, x: 40 }}
           animate={{ opacity: 1, scale: 1, x: 0 }}
           transition={{ duration: 0.6 }}
           className="hidden md:block w-[420px] h-[340px] relative rounded-3xl overflow-hidden border border-slate-700/80 shadow-[0_20px_50px_rgba(0,0,0,0.6)] bg-slate-900 group shrink-0"
         >
-          {/* AI Generated High-Res DSLR Image */}
           <img
-            src={slides[current].image}
-            alt={slides[current].title}
-            className="w-full h-full object-cover filter saturate-[1.15] group-hover:scale-105 transition-transform duration-700"
+            src={activeItem.image}
+            alt="Ambient blur"
+            className="absolute inset-0 w-full h-full object-cover blur-xl opacity-35 pointer-events-none"
+          />
+          <img
+            src={activeItem.image}
+            alt={activeItem.title}
+            className="relative z-10 w-full h-full object-contain p-4 filter saturate-[1.15] group-hover:scale-105 transition-transform duration-700"
           />
 
           {/* Vignette Overlay */}
@@ -174,8 +212,8 @@ const PromoBanner = () => {
           {/* Glass Category Badge Overlay */}
           <div className="absolute bottom-4 left-4 right-4 bg-slate-950/80 backdrop-blur-md p-3 rounded-2xl border border-white/10 flex items-center justify-between text-white shadow-lg">
             <div>
-              <span className="text-xs font-bold text-amber-300 block">{slides[current].category} Collection</span>
-              <span className="text-[10px] text-slate-400">DSLR Studio Photography Asset</span>
+              <span className="text-xs font-bold text-amber-300 block">{activeItem.category} Collection</span>
+              <span className="text-[10px] text-slate-400">Exclusive Verified Listing</span>
             </div>
             <span className="text-xs font-extrabold text-blue-400 bg-blue-500/20 px-2.5 py-1 rounded-full border border-blue-400/30">
               100% Authentic
@@ -186,7 +224,7 @@ const PromoBanner = () => {
 
       {/* DOTS NAVIGATION */}
       <div className="absolute bottom-1.5 md:bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 md:gap-2">
-        {slides.map((_, i) => (
+        {activeSlides.map((_, i) => (
           <button
             key={i}
             type="button"

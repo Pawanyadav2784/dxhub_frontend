@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext } from "react"
 import { useParams, useNavigate, Link } from "react-router-dom"
-import { FaStar, FaShoppingCart, FaHeart, FaMinus, FaPlus, FaCheck, FaUpload, FaTimes, FaChevronRight } from "react-icons/fa"
+import { FaStar, FaShoppingCart, FaHeart, FaMinus, FaPlus, FaCheck, FaUpload, FaTimes, FaChevronRight, FaArrowLeft } from "react-icons/fa"
 import { useCart } from "../../hooks/useCart"
 import { WishlistContext } from "../../context/WishlistContext"
 import { AuthContext } from "../../context/AuthContext"
@@ -212,14 +212,41 @@ const ProductDetails = () => {
       />
       <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4">
-        {/* Breadcrumb */}
-        <nav className="text-sm text-gray-600 mb-6">
-          <a href="/" className="hover:text-blue-600">Home</a>
-          <span className="mx-2">/</span>
-          <a href="/shop" className="hover:text-blue-600">Shop</a>
-          <span className="mx-2">/</span>
-          <span className="text-gray-900">{product.name}</span>
-        </nav>
+        {/* Navigation Bar with Back Button & Breadcrumbs */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => {
+                if (window.history.length > 1) {
+                  navigate(-1);
+                } else {
+                  navigate('/shop');
+                }
+              }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50/50 shadow-xs transition font-semibold text-xs group cursor-pointer"
+              title="Go back"
+            >
+              <FaArrowLeft className="group-hover:-translate-x-0.5 transition-transform duration-200" size={11} />
+              <span>Back</span>
+            </button>
+
+            <nav className="text-xs text-gray-500 flex items-center flex-wrap">
+              <Link to="/" className="hover:text-blue-600">Home</Link>
+              <span className="mx-2 text-slate-300">/</span>
+              <Link to="/shop" className="hover:text-blue-600">Shop</Link>
+              <span className="mx-2 text-slate-300">/</span>
+              <span className="text-gray-900 font-semibold truncate max-w-[200px] sm:max-w-xs">{product.name}</span>
+            </nav>
+          </div>
+
+          <Link
+            to="/shop"
+            className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline inline-flex items-center gap-1"
+          >
+            <span>Explore All Products</span>
+            <FaChevronRight size={9} />
+          </Link>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white rounded-xl shadow-sm p-6">
           {/* Image Gallery */}
@@ -384,20 +411,20 @@ const ProductDetails = () => {
                 <div className="space-y-2 text-sm">
                   {product.material && (
                     <div className="flex">
-                      <span className="w-24 text-gray-600">Material:</span>
-                      <span className="text-gray-900">{product.material}</span>
+                      <span className="w-40 text-gray-600 shrink-0">Brand / Manufacturer:</span>
+                      <span className="text-gray-900 font-medium">{product.material}</span>
                     </div>
                   )}
                   {product.weight && (
                     <div className="flex">
-                      <span className="w-24 text-gray-600">Weight:</span>
-                      <span className="text-gray-900">{product.weight}</span>
+                      <span className="w-40 text-gray-600 shrink-0">Warranty:</span>
+                      <span className="text-gray-900 font-medium">{product.weight}</span>
                     </div>
                   )}
                   {product.dimensions && (
                     <div className="flex">
-                      <span className="w-24 text-gray-600">Dimensions:</span>
-                      <span className="text-gray-900">{product.dimensions}</span>
+                      <span className="w-40 text-gray-600 shrink-0">Specifications:</span>
+                      <span className="text-gray-900 font-medium">{product.dimensions}</span>
                     </div>
                   )}
                 </div>

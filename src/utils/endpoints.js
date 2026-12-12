@@ -1,5 +1,9 @@
 export const ENDPOINTS = {
   CONTACT: '/contact',
+  CATEGORIES: '/categories',
+  BANNERS: '/banners',
+  NOTIFICATIONS: '/notifications',
+  SETTINGS: '/settings',
   AUTH: {
     REGISTER: '/auth/register',
     LOGIN: '/auth/login',
